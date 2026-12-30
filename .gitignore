@@ -1,0 +1,10 @@
+.DS_Store
+.codex/
+.submission-work/
+build/
+build-*/
+out/
+*.o
+*.a
+*.dSYM/
+compile_commands.json
