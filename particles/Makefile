@@ -58,3 +58,33 @@ $(BUILD_DIR)/particle-test: tests/particle_test.mm $(RENDERER) $(RENDER_HEADERS)
 
 check-particles: $(BUILD_DIR)/particle-test
 	"$<" .
+
+STREAM = src/FrameStream.mm src/FrameMailbox.cpp
+STREAM_HEADERS = include/FrameStream.hpp include/FrameMailbox.hpp
+
+.PHONY: check-mailbox check-stream
+check: check-mailbox check-stream
+
+$(BUILD_DIR)/mailbox-test: tests/mailbox_test.cpp src/FrameMailbox.cpp include/FrameMailbox.hpp | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) "$<" src/FrameMailbox.cpp -o "$@"
+
+check-mailbox: $(BUILD_DIR)/mailbox-test
+	"$<"
+
+$(BUILD_DIR)/stream-test: tests/stream_test.mm $(STREAM) $(STREAM_HEADERS) $(RENDERER) $(RENDER_HEADERS) | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(METAL_FLAGS) "$<" $(STREAM) $(RENDERER) -o "$@"
+
+check-stream: $(BUILD_DIR)/stream-test
+	"$<" .
+
+PLAYER = src/DeletionPlayer.mm $(STREAM) $(RENDERER)
+PLAYER_HEADERS = include/DeletionPlayer.hpp $(STREAM_HEADERS) $(RENDER_HEADERS)
+
+.PHONY: check-player
+check: check-player
+
+$(BUILD_DIR)/player-test: tests/player_test.mm $(PLAYER) $(PLAYER_HEADERS) | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(METAL_FLAGS) "$<" $(PLAYER) -o "$@"
+
+check-player: $(BUILD_DIR)/player-test
+	"$<" .
