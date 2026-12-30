@@ -47,6 +47,7 @@ $(BUILD_DIR)/selection-test: tests/selection_test.mm $(SUPPORT) $(SELECTOR) $(GP
 
 check-selection: $(BUILD_DIR)/selection-test
 	"$<" shaders/Selection.metal
+
 RENDERER = src/ParticleLab.mm $(SUPPORT) $(SELECTOR)
 RENDER_HEADERS = include/ParticleLab.hpp include/Motion.h $(GPU_HEADERS)
 
@@ -87,4 +88,25 @@ $(BUILD_DIR)/player-test: tests/player_test.mm $(PLAYER) $(PLAYER_HEADERS) | $(B
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(METAL_FLAGS) "$<" $(PLAYER) -o "$@"
 
 check-player: $(BUILD_DIR)/player-test
+	"$<" .
+
+.PHONY: replay check-faults check-report
+replay: $(BUILD_DIR)/particle-replay
+
+$(BUILD_DIR)/particle-replay: benchmarks/replay.mm $(RENDERER) $(RENDER_HEADERS) | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(METAL_FLAGS) "$<" $(RENDERER) -o "$@"
+
+check-faults: $(BUILD_DIR)/dispatch-test $(BUILD_DIR)/particle-test $(BUILD_DIR)/selection-test
+	python3 -B tests/faults.py "$(BUILD_DIR)"
+
+check-report:
+	python3 -B tests/report_test.py
+
+.PHONY: check-snapshot
+check: check-snapshot
+
+$(BUILD_DIR)/snapshot-test: tests/snapshot_test.mm $(RENDERER) $(RENDER_HEADERS) | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(METAL_FLAGS) "$<" $(RENDERER) -o "$@"
+
+check-snapshot: $(BUILD_DIR)/snapshot-test
 	"$<" .

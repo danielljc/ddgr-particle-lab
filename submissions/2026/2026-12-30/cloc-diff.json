@@ -1,0 +1,163 @@
+{
+  "header": {
+    "cloc_version": "2.10"
+  },
+  "added": {
+    "C/C++ Header": {
+      "code": 384,
+      "blank": 44,
+      "nFiles": 8,
+      "comment": 21
+    },
+    "Bourne Shell": {
+      "nFiles": 1,
+      "blank": 1,
+      "comment": 3,
+      "code": 59
+    },
+    "C++": {
+      "nFiles": 3,
+      "blank": 21,
+      "comment": 2,
+      "code": 333
+    },
+    "Metal": {
+      "blank": 12,
+      "nFiles": 3,
+      "comment": 8,
+      "code": 129
+    },
+    "Objective-C++": {
+      "code": 1509,
+      "comment": 12,
+      "nFiles": 12,
+      "blank": 99
+    },
+    "make": {
+      "code": 78,
+      "nFiles": 1,
+      "blank": 34,
+      "comment": 0
+    },
+    "Python": {
+      "blank": 88,
+      "nFiles": 3,
+      "comment": 5,
+      "code": 542
+    }
+  },
+  "modified": {
+    "C/C++ Header": {
+      "code": 0,
+      "blank": 0,
+      "nFiles": 0,
+      "comment": 0
+    },
+    "Bourne Shell": {
+      "nFiles": 0,
+      "blank": 0,
+      "comment": 0,
+      "code": 0
+    },
+    "C++": {
+      "nFiles": 0,
+      "blank": 0,
+      "comment": 0,
+      "code": 0
+    },
+    "Metal": {
+      "blank": 0,
+      "nFiles": 0,
+      "comment": 0,
+      "code": 0
+    },
+    "Objective-C++": {
+      "code": 0,
+      "comment": 0,
+      "nFiles": 0,
+      "blank": 0
+    },
+    "make": {
+      "code": 0,
+      "nFiles": 0,
+      "blank": 0,
+      "comment": 0
+    },
+    "Python": {
+      "blank": 0,
+      "nFiles": 0,
+      "comment": 0,
+      "code": 0
+    }
+  },
+  "removed": {
+    "C/C++ Header": {
+      "code": 0,
+      "blank": 0,
+      "nFiles": 0,
+      "comment": 0
+    },
+    "Bourne Shell": {
+      "nFiles": 0,
+      "blank": 0,
+      "comment": 0,
+      "code": 0
+    },
+    "C++": {
+      "nFiles": 0,
+      "blank": 0,
+      "comment": 0,
+      "code": 0
+    },
+    "Metal": {
+      "blank": 0,
+      "nFiles": 0,
+      "comment": 0,
+      "code": 0
+    },
+    "Objective-C++": {
+      "code": 0,
+      "comment": 0,
+      "nFiles": 0,
+      "blank": 0
+    },
+    "make": {
+      "code": 0,
+      "nFiles": 0,
+      "blank": 0,
+      "comment": 0
+    },
+    "Python": {
+      "blank": 0,
+      "nFiles": 0,
+      "comment": 0,
+      "code": 0
+    }
+  },
+  "SUM": {
+    "added": {
+      "code": 3034,
+      "comment": 51,
+      "blank": 299,
+      "nFiles": 31
+    },
+    "same": {
+      "nFiles": 2,
+      "code": 202,
+      "comment": 3,
+      "blank": 32
+    },
+    "modified": {
+      "code": 0,
+      "comment": 0,
+      "blank": 0,
+      "nFiles": 0
+    },
+    "removed": {
+      "code": 0,
+      "comment": 0,
+      "blank": 0,
+      "nFiles": 0
+    }
+  }
+}

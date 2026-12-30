@@ -1,0 +1,52 @@
+schema_version = 1
+submission_date = "2026-12-30"
+submission_period = "2026-12"
+status = "submitted"
+topic = "Stable GPU particle selection, indirect drawing, and deletion playback"
+base_commit = "ef04a4640483eec32e44581bfac7afd13c8ce87a"
+head_commit = "@ledger"
+target_min_added_lines = 3000
+target_max_added_lines = 4300
+max_added_lines_per_commit = 1900
+actual_added_lines = 3683
+
+cloc_version = "2.10"
+cloc_scope = "Objective-C++, Metal, C/C++ Header, C++, Python, make, Bourne Shell; diff from base_commit"
+target_min_code_lines = 3000
+target_max_code_lines = 3500
+added_code_lines = 3034
+modified_code_lines = 0
+removed_code_lines = 0
+
+validation_command = "sh particles/run.sh /tmp/particle-dec-30 --faults"
+validation_result = "8 native suites passed in normal and ASan/UBSan builds, 19 report tests, 9 shader mutations detected, 49 matching frames, 1920 timed draws per run; Web regression passed"
+device_validation = "Apple M4 Metal offscreen only; HarmonyOS device validation pending"
+deferred_scope = ["DDGR integration", "target-device presentation time and power"]
+
+[[commits]]
+order = 1
+sha = "8124eda756290f686c8bb620af838cd9db51d697"
+commit_date = "2026-12-30"
+added_lines = 664
+subject = "feat(compute): add bounded dispatch and stable GPU stream selection"
+
+[[commits]]
+order = 2
+sha = "c37241b9f64c908653b2de17d6b1ee3d976ba8d8"
+commit_date = "2026-12-30"
+added_lines = 659
+subject = "feat(particles): draw visible snapshot particles with stable indirect indices"
+
+[[commits]]
+order = 3
+sha = "e5b95539f81d9392df3cf23a9d5206bf03afb5f3"
+commit_date = "2026-12-30"
+added_lines = 1075
+subject = "feat(particles): isolate in-flight frames and retry terminal playback under pressure"
+
+[[commits]]
+order = 4
+sha = "@ledger"
+commit_date = "2026-12-30"
+added_lines = 1285
+subject = "test(particles): audit visual parity and replay four rendering paths"
