@@ -89,6 +89,8 @@ ParticleLab::ParticleLab(id<MTLDevice> gpu, id<MTLLibrary> lib)
       capture_(gpu, lib, @"captureOrigins", {sizeof(Origin)}, 0, true),
       simulation_(gpu, lib, @"simulate", {sizeof(Origin), sizeof(Sprite)}, sizeof(Frame)),
       visibility_(gpu, lib, @"markVisible", {sizeof(Sprite), sizeof(uint32_t)}, sizeof(Frame)),
+      simulateVisible_(gpu, lib, @"simulateVisible",
+                       {sizeof(Origin), sizeof(Sprite), sizeof(uint32_t)}, sizeof(Frame)),
       selector_(gpu, lib), serial_(gpu),
       cpuSprites_(makeBuffer(gpu, capacity * sizeof(Sprite), MTLResourceStorageModeShared)),
       drawSource_(makeDraw(gpu, lib, @"sourceVertex", @"sourceFragment")),
@@ -171,15 +173,20 @@ void ParticleLab::encodeGpu(Command command, FrameResources &slot, uint32_t coun
         draw(command, slot, origins_, count, f, drawFused_, false);
         return;
     }
-    require(path == Path::Compute || path == Path::Compact, "unknown GPU path");
-    simulation_.encode(command, count, @[ origins_, slot.sprites ], &f, sizeof(f));
     if (path == Path::Compact) {
-        encodeMask(command, slot.sprites, slot.mask, count, f);
-        selector_.encode(command, slot.mask, count, slot.selection);
-        draw(command, slot, slot.sprites, count, f, drawSelected_, true);
+        simulateVisible_.encode(command, count, @[ origins_, slot.sprites, slot.mask ], &f,
+                                sizeof(f));
     } else {
-        draw(command, slot, slot.sprites, count, f, drawSprites_, false);
+        require(path == Path::Compute || path == Path::SplitCompact, "unknown GPU path");
+        simulation_.encode(command, count, @[ origins_, slot.sprites ], &f, sizeof(f));
+        if (path == Path::Compute) {
+            draw(command, slot, slot.sprites, count, f, drawSprites_, false);
+            return;
+        }
+        encodeMask(command, slot.sprites, slot.mask, count, f);
     }
+    selector_.encode(command, slot.mask, count, slot.selection);
+    draw(command, slot, slot.sprites, count, f, drawSelected_, true);
 }
 
 TimeSample ParticleLab::render(uint32_t count, float progress, Path path) {
@@ -203,7 +210,7 @@ TimeSample ParticleLab::render(uint32_t count, float progress, Path path) {
     [cmd waitUntilCompleted];
     require(cmd.status == MTLCommandBufferStatusCompleted, "frame failed");
     const auto done = Clock::now();
-    hasSelection_ = path == Path::Compact;
+    hasSelection_ = path == Path::Compact || path == Path::SplitCompact;
     using Ms = std::chrono::duration<double, std::milli>;
     return {Ms(submitted - start).count(), 1000 * (cmd.GPUEndTime - cmd.GPUStartTime),
             Ms(done - start).count()};

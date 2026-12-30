@@ -25,7 +25,7 @@ cleanup() {
 }
 trap cleanup EXIT
 cd "$root"
-make -j 3 BUILD_DIR="$build" check replay check-report > "$work/test.log" 2>&1 || {
+make -j 3 BUILD_DIR="$build" check replay density check-report > "$work/test.log" 2>&1 || {
     cat "$work/test.log" >&2
     exit 1
 }
@@ -35,6 +35,7 @@ if [ "${2:-}" = "--faults" ]; then
     cat "$work/faults.txt"
 fi
 "$build/particle-replay" . "$work/results"
+"$build/density" . > "$work/results/density.csv"
 cp "$work/test.log" "$work/results/run.txt"
 if [ -f "$work/faults.txt" ]; then
     cp "$work/faults.txt" "$work/results/faults.txt"

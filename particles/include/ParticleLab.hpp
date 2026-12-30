@@ -6,7 +6,7 @@
 constexpr uint32_t capacity = 50000;
 constexpr unsigned width = 512, height = 320, tile = 160;
 using DrawPipeline = id<MTLRenderPipelineState>;
-enum class Path { Cpu, Compute, Vertex, Compact };
+enum class Path { Cpu, Compute, Vertex, Compact, SplitCompact };
 struct TimeSample {
     double cpuMs;
     double gpuMs;
@@ -74,6 +74,7 @@ private:
     Dispatch1D capture_;
     Dispatch1D simulation_;
     Dispatch1D visibility_;
+    Dispatch1D simulateVisible_;
     StableSelection selector_;
     Buffer origins_;
     Texture source_;

@@ -96,7 +96,7 @@ replay: $(BUILD_DIR)/particle-replay
 $(BUILD_DIR)/particle-replay: benchmarks/replay.mm $(RENDERER) $(RENDER_HEADERS) | $(BUILD_DIR)
 	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(METAL_FLAGS) "$<" $(RENDERER) -o "$@"
 
-check-faults: $(BUILD_DIR)/dispatch-test $(BUILD_DIR)/particle-test $(BUILD_DIR)/selection-test
+check-faults: $(BUILD_DIR)/snapshot-test $(BUILD_DIR)/dispatch-test $(BUILD_DIR)/particle-test $(BUILD_DIR)/selection-test
 	python3 -B tests/faults.py "$(BUILD_DIR)"
 
 check-report:
@@ -119,3 +119,9 @@ $(BUILD_DIR)/quad-test: tests/quad_test.mm $(SUPPORT) $(SELECTOR) $(GPU_HEADERS)
 
 check-quads: $(BUILD_DIR)/quad-test
 	"$<" shaders/Transform.metal shaders/Selection.metal
+
+.PHONY: density
+density: $(BUILD_DIR)/density
+
+$(BUILD_DIR)/density: benchmarks/density.mm $(RENDERER) $(RENDER_HEADERS) | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(METAL_FLAGS) "$<" $(RENDERER) -o "$@"

@@ -84,6 +84,43 @@ void checkSnapshot(ParticleLab &lab, Fixture fixture) {
     }
 }
 
+// A direct and an indirect draw could share the same blending bug. Use
+// overlapping layers from different scan blocks with a known source-over result.
+void checkLayerOrder(ParticleLab &lab) {
+    auto clear = makeTexture(lab.device(), 1, 1, true);
+    Pixel transparent{};
+    [clear replaceRegion:MTLRegionMake2D(0, 0, 1, 1)
+             mipmapLevel:0
+               withBytes:&transparent
+             bytesPerRow:4];
+    lab.reset(clear);
+    auto *seeds = static_cast<Origin *>(lab.origins().contents);
+    seeds[0] = {{.5f, .5f}, .8f, 0, {1, 0, 0, .5f}};
+    seeds[256] = seeds[0];
+    seeds[256].tint = {0, 0, 1, .5f};
+    for (int order = 0; order < 2; ++order) {
+        // At t=.4 both seeds are on the full-opacity plateau. At least one
+        // pixel centre lies inside the flat core. Background RGB is (12,18,32).
+        lab.render(257, .4f, Path::Compact);
+        require(lab.selectedCount() == 2, "overlap fixture count mismatch");
+        auto pixels = lab.pixels();
+        size_t peak = 0;
+        for (size_t i = 4; i < pixels.size(); i += 4) {
+            if (pixels[i] + pixels[i + 2] > pixels[peak] + pixels[peak + 2]) {
+                peak = i;
+            }
+        }
+        // 0.25 * background + 0.25 * first + 0.5 * second, in byte units.
+        int red = order == 0 ? 67 : 131;
+        int blue = order == 0 ? 136 : 72;
+        require(std::abs(int(pixels[peak]) - red) <= 1 &&
+                    std::abs(int(pixels[peak + 1]) - 5) <= 1 &&
+                    std::abs(int(pixels[peak + 2]) - blue) <= 1 && pixels[peak + 3] == 255,
+                "source-over colour or order mismatch");
+        std::swap(seeds[0], seeds[256]);
+    }
+}
+
 void checkInvalidTexture(ParticleLab &lab) {
     const auto source = lab.snapshot();
     const auto origins = lab.origins();
@@ -112,6 +149,7 @@ int main(int argc, char **argv) {
             auto gpu = MTLCreateSystemDefaultDevice();
             require(gpu != nil, "Metal unavailable");
             ParticleLab lab(gpu, compileParticles(gpu, argv[1]));
+            checkLayerOrder(lab);
             const Fixture cases[] = {{1, 31, 101}, {37, 1, 102}, {19, 23, 103}, {197, 131, 104}};
             for (const auto &fixture : cases) {
                 checkSnapshot(lab, fixture);

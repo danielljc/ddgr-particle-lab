@@ -64,15 +64,32 @@ vertex Varying fusedVertex(uint v [[vertex_id]], uint i [[instance_id]],
 
 // Keep partial coverage at viewport edges. No opacity threshold: even a faint
 // contribution may change an 8-bit target after blending with its neighbours.
+inline uint visibleMask(Sprite s, float2 viewport) {
+    bool intersects = all(s.pixel + s.radius > 0.f) && all(s.pixel - s.radius < viewport);
+    return s.opacity > 0.f && intersects ? 1u : 0u;
+}
+
+// Emit state and mask from the same register value. The compact draw still
+// reads the full sprite record, and a diagnostic caller can inspect every item.
+kernel void simulateVisible(constant uint &count [[buffer(0)]],
+                            constant Frame &f [[buffer(1)]],
+                            device const Origin *origins [[buffer(2)]],
+                            device Sprite *out [[buffer(3)]],
+                            device uint *mask [[buffer(4)]],
+                            uint i [[thread_position_in_grid]]) {
+    if (i >= count) return;
+    Sprite state = evaluate(origins[i], f);
+    out[i] = state;
+    mask[i] = visibleMask(state, f.viewport);
+}
+
 kernel void markVisible(constant uint &count [[buffer(0)]],
                         constant Frame &f [[buffer(1)]],
                         device const Sprite *sprites [[buffer(2)]],
                         device uint *mask [[buffer(3)]],
                         uint i [[thread_position_in_grid]]) {
     if (i >= count) return;
-    Sprite s = sprites[i];
-    bool intersects = all(s.pixel + s.radius > 0.f) && all(s.pixel - s.radius < f.viewport);
-    mask[i] = s.opacity > 0.f && intersects ? 1u : 0u;
+    mask[i] = visibleMask(sprites[i], f.viewport);
 }
 
 vertex Varying selectedVertex(uint v [[vertex_id]], uint i [[instance_id]],

@@ -2,6 +2,7 @@
 
 在 macOS 和 Metal 上验证删除粒子动效的独立预研工程。包含稳定并行筛选、GPU 间接绘制、跨帧资源管理以及四种执行路径的对照实验。
 
+- [对抗性复核与技术答辩依据](particles/REVIEW.md)
 - [代码导读和复现步骤](particles/README.md)
 - [性能数据与验证范围](submissions/2026/2026-12-30/README.md)
 - [四笔技术提交的审计清单](submissions/2026/2026-12-30/manifest.toml)
@@ -29,7 +30,7 @@ sh particles/run.sh /tmp/ddgr-review-01 --faults
 
 ## 审计
 
-独立仓库以初始化提交作为基线，随后四笔技术提交与原预研分支的 particles 源码树逐笔一致。初始化文件和审计工具独立于当期代码统计。使用 Git、Bash 和 jq 复核本地历史时请完整克隆。
+独立仓库以初始化提交作为基线，首期四笔技术提交与原预研分支的 particles 源码树逐笔一致。初始化文件和审计工具独立于当期代码统计。使用 Git、Bash 和 jq 复核本地历史时请完整克隆。首期清单固定到 640206d，后续复核改动另见提交历史。
 
 ```sh
 ./tools/submission/verify_manifest.sh submissions/2026/2026-12-30/manifest.toml

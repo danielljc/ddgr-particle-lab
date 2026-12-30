@@ -43,6 +43,18 @@ CASES = (
         "50K stress: noncontributing, offscreen or stale instance",
     ),
     Mutation(
+        "fused-mask", "Particles.metal",
+        "mask[i] = visibleMask(state, f.viewport);",
+        "mask[i] = i == 0 ? 0u : visibleMask(state, f.viewport);",
+        "opaque stress count mismatch",
+    ),
+    Mutation(
+        "double-premultiply", "Particles.metal",
+        "float4(v.color.rgb * a, a)",
+        "float4(v.color.rgb * a * a, a)",
+        "source-over colour or order mismatch",
+    ),
+    Mutation(
         "viewport", "Particles.metal",
         "all(s.pixel + s.radius > 0.f)",
         "all(s.pixel > 0.f)",
@@ -86,7 +98,8 @@ def execute(case, root, build):
     elif case.shader == "Selection.metal":
         args = [build / "selection-test", shader]
     else:
-        args = [build / "particle-test", root]
+        target = "snapshot-test" if case.name == "double-premultiply" else "particle-test"
+        args = [build / target, root]
     result = subprocess.run(args, capture_output=True, text=True, timeout=45)
     if result.returncode != 1 or case.diagnostic not in result.stderr.splitlines():
         raise RuntimeError(
