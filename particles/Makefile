@@ -24,7 +24,7 @@ check-motion: $(BUILD_DIR)/motion-test
 	"$<"
 
 METAL_FLAGS = -fobjc-arc -framework Foundation -framework Metal
-SUPPORT = src/MetalSupport.mm
+SUPPORT = src/MetalSupport.mm src/Dispatch1D.mm
 GPU_HEADERS = include/Dispatch1D.hpp include/MetalSupport.hpp
 
 .PHONY: check-dispatch
@@ -110,3 +110,12 @@ $(BUILD_DIR)/snapshot-test: tests/snapshot_test.mm $(RENDERER) $(RENDER_HEADERS)
 
 check-snapshot: $(BUILD_DIR)/snapshot-test
 	"$<" .
+
+.PHONY: check-quads
+check: check-quads
+
+$(BUILD_DIR)/quad-test: tests/quad_test.mm $(SUPPORT) $(SELECTOR) $(GPU_HEADERS) | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(METAL_FLAGS) "$<" $(SUPPORT) $(SELECTOR) -o "$@"
+
+check-quads: $(BUILD_DIR)/quad-test
+	"$<" shaders/Transform.metal shaders/Selection.metal

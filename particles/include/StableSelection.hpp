@@ -1,4 +1,5 @@
 #pragma once
+#include "Dispatch1D.hpp"
 #include "MetalSupport.hpp"
 #include <cstdint>
 
@@ -36,8 +37,7 @@ public:
     void encode(Command command, Buffer mask, uint32_t count, const Storage &storage) const;
 
 private:
-    using Pipeline = id<MTLComputePipelineState>;
-    Pipeline local_;
-    Pipeline blocks_;
-    Pipeline scatter_;
+    Dispatch1D local_;
+    Dispatch1D blocks_;
+    Dispatch1D scatter_;
 };

@@ -16,9 +16,9 @@ inline uint inclusiveSum(uint value, uint lane, threadgroup uint *scratch) {
 }
 
 kernel void scanMask(constant uint &count [[buffer(0)]],
-                     device const uint *mask [[buffer(1)]],
-                     device uint *offsets [[buffer(2)]],
-                     device uint *totals [[buffer(3)]],
+                     device const uint *mask [[buffer(2)]],
+                     device uint *offsets [[buffer(3)]],
+                     device uint *totals [[buffer(4)]],
                      uint i [[thread_position_in_grid]],
                      uint lane [[thread_index_in_threadgroup]],
                      uint group [[threadgroup_position_in_grid]]) {
@@ -30,8 +30,8 @@ kernel void scanMask(constant uint &count [[buffer(0)]],
 }
 
 kernel void scanBlockCounts(constant uint &groups [[buffer(0)]],
-                            device uint *totals [[buffer(1)]],
-                            device uint4 *arguments [[buffer(2)]],
+                            device uint *totals [[buffer(2)]],
+                            device uint4 *arguments [[buffer(3)]],
                             uint lane [[thread_index_in_threadgroup]]) {
     threadgroup uint scratch[256];
     uint items = lane < groups ? totals[lane] : 0;
@@ -42,10 +42,10 @@ kernel void scanBlockCounts(constant uint &groups [[buffer(0)]],
 }
 
 kernel void scatterIndices(constant uint &count [[buffer(0)]],
-                           device const uint *mask [[buffer(1)]],
-                           device const uint *offsets [[buffer(2)]],
-                           device const uint *bases [[buffer(3)]],
-                           device uint *indices [[buffer(4)]],
+                           device const uint *mask [[buffer(2)]],
+                           device const uint *offsets [[buffer(3)]],
+                           device const uint *bases [[buffer(4)]],
+                           device uint *indices [[buffer(5)]],
                            uint i [[thread_position_in_grid]],
                            uint group [[threadgroup_position_in_grid]]) {
     if (i >= count || mask[i] == 0) return;

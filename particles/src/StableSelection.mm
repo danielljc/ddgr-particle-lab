@@ -12,35 +12,6 @@ uint32_t blockCount(uint32_t count) {
     return (count + blockSize - 1) / blockSize;
 }
 
-using Pipeline = id<MTLComputePipelineState>;
-Pipeline makePipeline(id<MTLDevice> device, id<MTLLibrary> library, NSString *name) {
-    auto function = [library newFunctionWithName:name];
-    require(function != nil, "missing selection kernel " + std::string(name.UTF8String));
-    NSError *error = nil;
-    auto pipeline = [device newComputePipelineStateWithFunction:function error:&error];
-    if (!pipeline) {
-        throw std::runtime_error(error.localizedDescription.UTF8String
-                                     ?: "compute pipeline failure");
-    }
-    require(pipeline.maxTotalThreadsPerThreadgroup >= blockSize,
-            "unsupported selection group size");
-    return pipeline;
-}
-
-void dispatch(Command command, Pipeline pipeline, uint32_t count, NSArray<id<MTLBuffer>> *buffers,
-              uint32_t groups) {
-    auto encoder = [command computeCommandEncoder];
-    require(encoder != nil, "selection encoder allocation failed");
-    encoder.label = pipeline.label;
-    [encoder setComputePipelineState:pipeline];
-    [encoder setBytes:&count length:sizeof(count) atIndex:0];
-    for (NSUInteger i = 0; i < buffers.count; ++i) {
-        [encoder setBuffer:buffers[i] offset:0 atIndex:i + 1];
-    }
-    [encoder dispatchThreadgroups:MTLSizeMake(groups, 1, 1)
-            threadsPerThreadgroup:MTLSizeMake(blockSize, 1, 1)];
-    [encoder endEncoding];
-}
 } // namespace
 
 StableSelection::Storage::Storage(id<MTLDevice> device, uint32_t limit) : limit_(limit) {
@@ -59,23 +30,27 @@ size_t StableSelection::Storage::bytes() const {
 }
 
 StableSelection::StableSelection(id<MTLDevice> device, id<MTLLibrary> library)
-    : local_(makePipeline(device, library, @"scanMask")),
-      blocks_(makePipeline(device, library, @"scanBlockCounts")),
-      scatter_(makePipeline(device, library, @"scatterIndices")) {}
+    : local_(Dispatch1D::withLayout(
+          device, library, @"scanMask",
+          {.buffers = {{stride}, {stride}, {stride, Dispatch1D::Extent::Groups}},
+           .groupWidth = blockSize})),
+      blocks_(Dispatch1D::withLayout(
+          device, library, @"scanBlockCounts",
+          {.buffers = {{stride},
+                       {sizeof(MTLDrawPrimitivesIndirectArguments), Dispatch1D::Extent::Single}},
+           .groupWidth = blockSize,
+           .singleGroup = true})),
+      scatter_(Dispatch1D::withLayout(
+          device, library, @"scatterIndices",
+          {.buffers = {{stride}, {stride}, {stride, Dispatch1D::Extent::Groups}, {stride}},
+           .groupWidth = blockSize})) {}
 
 void StableSelection::encode(Command command, Buffer mask, uint32_t count, const Storage &s) const {
-    if (!command || !mask || command.device != local_.device || mask.device != local_.device ||
-        s.indices_.device != local_.device || count > s.limit_ || count > mask.length / stride ||
-        mask == s.indices_ || mask == s.arguments_) {
+    if (!mask || count > s.limit_ || mask == s.indices_ || mask == s.arguments_) {
         throw std::invalid_argument("invalid selection inputs");
     }
-    // Even an empty input must overwrite the previous frame's indirect arguments.
-    const uint32_t groups = blockCount(count);
-    if (groups) {
-        dispatch(command, local_, count, @[ mask, s.offsets_, s.totals_ ], groups);
-    }
-    dispatch(command, blocks_, groups, @[ s.totals_, s.arguments_ ], 1);
-    if (groups) {
-        dispatch(command, scatter_, count, @[ mask, s.offsets_, s.totals_, s.indices_ ], groups);
-    }
+    local_.encode(command, count, @[ mask, s.offsets_, s.totals_ ]);
+    // Run the middle group even when the item grid is empty: reset the draw count.
+    blocks_.encode(command, blockCount(count), @[ s.totals_, s.arguments_ ]);
+    scatter_.encode(command, count, @[ mask, s.offsets_, s.totals_, s.indices_ ]);
 }

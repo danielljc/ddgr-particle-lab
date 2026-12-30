@@ -112,8 +112,25 @@ int main(int argc, char **argv) {
             require(argc == 2, "usage: selection-test SHADER");
             auto device = MTLCreateSystemDefaultDevice();
             require(device != nil, "Metal unavailable");
-            Fixture fixture(device, compileSource(device, readFile(argv[1])));
+            auto library = compileSource(device, readFile(argv[1]));
+            Fixture fixture(device, library);
             fixture.rejectInvalidInput();
+            auto kernel = Dispatch1D::withLayout(
+                device, library, @"scanMask",
+                {.buffers = {{word}, {word}, {word, Dispatch1D::Extent::Groups}},
+                 .groupWidth = 256});
+            auto offsets = makeBuffer(device, 257 * word, MTLResourceStorageModePrivate);
+            auto tooShort = makeBuffer(device, word, MTLResourceStorageModePrivate);
+            auto cmd = [fixture.queue commandBuffer];
+            bool rejected = false;
+            try {
+                kernel.encode(cmd, 257, @[ fixture.mask, offsets, tooShort ]);
+            } catch (const std::invalid_argument &) {
+                rejected = true;
+            }
+            require(rejected, "second workgroup would overrun scratch");
+            kernel.encode(cmd, 256, @[ fixture.mask, offsets, tooShort ]);
+            finish(cmd);
             for (auto count :
                  {1u, 2u, 255u, 256u, 257u, 511u, 512u, 513u, 50000u, limit - 1, limit, 0u}) {
                 for (uint32_t pattern = 0; pattern < 6; ++pattern) {

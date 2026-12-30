@@ -61,6 +61,12 @@ int main(int argc, char **argv) {
             expectInvalid([&] { Dispatch1D bad(gpu, lib, @"transformPoints", {8, 8}, 4097); });
             expectInvalid(
                 [&] { Dispatch1D bad(gpu, lib, @"transformPoints", std::vector<size_t>(30, 8)); });
+            // The host layout must agree with the compiled shader, even when
+            // a wrong declaration would still fit the supplied buffers.
+            expectInvalid([&] { Dispatch1D bad(gpu, lib, @"transformPoints", {4, 4}, 16); });
+            expectInvalid([&] { Dispatch1D bad(gpu, lib, @"transformPoints", {8, 8}, 4); });
+            expectInvalid([&] { Dispatch1D bad(gpu, lib, @"transformPoints", {8}, 16); });
+            expectInvalid([&] { Dispatch1D bad(gpu, lib, @"transformPoints", {8, 8}, 16, true); });
             checkGeneric(gpu, queue, transform);
             std::cout << "PASS dispatch bindings, bounds, tail guards and recovery\n";
         } catch (const std::exception &e) {
