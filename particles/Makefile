@@ -47,3 +47,14 @@ $(BUILD_DIR)/selection-test: tests/selection_test.mm $(SUPPORT) $(SELECTOR) $(GP
 
 check-selection: $(BUILD_DIR)/selection-test
 	"$<" shaders/Selection.metal
+RENDERER = src/ParticleLab.mm $(SUPPORT) $(SELECTOR)
+RENDER_HEADERS = include/ParticleLab.hpp include/Motion.h $(GPU_HEADERS)
+
+.PHONY: check-particles
+check: check-particles
+
+$(BUILD_DIR)/particle-test: tests/particle_test.mm $(RENDERER) $(RENDER_HEADERS) | $(BUILD_DIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(METAL_FLAGS) "$<" $(RENDERER) -o "$@"
+
+check-particles: $(BUILD_DIR)/particle-test
+	"$<" .
